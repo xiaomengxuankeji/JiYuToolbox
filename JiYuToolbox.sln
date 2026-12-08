@@ -1,0 +1,37 @@
+﻿Microsoft Visual Studio Solution File, Format Version 11.00
+# Visual Studio 2010
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "JiYuToolbox", "src\JiYuToolbox.csproj", "{2C1F1B33-0A7E-4E1D-9C4A-6F0F1F6A1A01}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BroadcastHost", "src\Hosts\BroadcastHost.csproj", "{2C1F1B33-0A7E-4E1D-9C4A-6F0F1F6A1A02}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FileCastHost", "src\Hosts\FileCastHost.csproj", "{2C1F1B33-0A7E-4E1D-9C4A-6F0F1F6A1A03}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "InjectHelper", "src\Hosts\InjectHelper.csproj", "{2C1F1B33-0A7E-4E1D-9C4A-6F0F1F6A1A04}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{2C1F1B33-0A7E-4E1D-9C4A-6F0F1F6A1A01}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{2C1F1B33-0A7E-4E1D-9C4A-6F0F1F6A1A01}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{2C1F1B33-0A7E-4E1D-9C4A-6F0F1F6A1A01}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{2C1F1B33-0A7E-4E1D-9C4A-6F0F1F6A1A01}.Release|Any CPU.Build.0 = Release|Any CPU
+		{2C1F1B33-0A7E-4E1D-9C4A-6F0F1F6A1A02}.Debug|Any CPU.ActiveCfg = Debug|x86
+		{2C1F1B33-0A7E-4E1D-9C4A-6F0F1F6A1A02}.Debug|Any CPU.Build.0 = Debug|x86
+		{2C1F1B33-0A7E-4E1D-9C4A-6F0F1F6A1A02}.Release|Any CPU.ActiveCfg = Release|x86
+		{2C1F1B33-0A7E-4E1D-9C4A-6F0F1F6A1A02}.Release|Any CPU.Build.0 = Release|x86
+		{2C1F1B33-0A7E-4E1D-9C4A-6F0F1F6A1A03}.Debug|Any CPU.ActiveCfg = Debug|x86
+		{2C1F1B33-0A7E-4E1D-9C4A-6F0F1F6A1A03}.Debug|Any CPU.Build.0 = Debug|x86
+		{2C1F1B33-0A7E-4E1D-9C4A-6F0F1F6A1A03}.Release|Any CPU.ActiveCfg = Release|x86
+		{2C1F1B33-0A7E-4E1D-9C4A-6F0F1F6A1A03}.Release|Any CPU.Build.0 = Release|x86
+		{2C1F1B33-0A7E-4E1D-9C4A-6F0F1F6A1A04}.Debug|Any CPU.ActiveCfg = Debug|x86
+		{2C1F1B33-0A7E-4E1D-9C4A-6F0F1F6A1A04}.Debug|Any CPU.Build.0 = Debug|x86
+		{2C1F1B33-0A7E-4E1D-9C4A-6F0F1F6A1A04}.Release|Any CPU.ActiveCfg = Release|x86
+		{2C1F1B33-0A7E-4E1D-9C4A-6F0F1F6A1A04}.Release|Any CPU.Build.0 = Release|x86
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+EndGlobal

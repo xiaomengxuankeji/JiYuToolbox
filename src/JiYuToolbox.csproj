@@ -1,0 +1,123 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{2C1F1B33-0A7E-4E1D-9C4A-6F0F1F6A1A01}</ProjectGuid>
+    <OutputType>WinExe</OutputType>
+    <RootNamespace>JiYuToolbox</RootNamespace>
+    <AssemblyName>JiYuToolbox</AssemblyName>
+    <TargetFrameworkVersion>v4.0</TargetFrameworkVersion>
+    <FileAlignment>512</FileAlignment>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <OutputPath>bin\Debug\</OutputPath>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <DefineConstants>TRACE</DefineConstants>
+    <OutputPath>bin\Release\</OutputPath>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Windows.Forms" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Common\Native.cs" />
+    <Compile Include="Common\ToolItem.cs" />
+    <Compile Include="Common\UI.cs" />
+    <Compile Include="Controls\RoundPanel.cs" />
+    <Compile Include="Controls\TitleBarButton.cs" />
+    <Compile Include="Controls\CategoryButton.cs" />
+    <Compile Include="Controls\BgPanel.cs" />
+    <Compile Include="Controls\FlatButton.cs" />
+    <Compile Include="Controls\DarkColorTable.cs" />
+    <Compile Include="Controls\ToolCard.cs" />
+    <Compile Include="Controls\CategoryHeader.cs" />
+    <Compile Include="Pages\TeacherPage.Part1.cs" />
+    <Compile Include="Pages\TeacherPage.Part2.cs" />
+    <Compile Include="Pages\TeacherPage.Part3.cs" />
+    <Compile Include="Pages\ScanPage.cs" />
+    <Compile Include="Pages\DzjsTrainerPage.Part1.cs" />
+    <Compile Include="Pages\DzjsTrainerPage.Part2.cs" />
+    <Compile Include="Pages\SystemPage.Part1.cs" />
+    <Compile Include="Pages\SystemPage.Part2.cs" />
+    <Compile Include="Pages\SystemPage.Part3.cs" />
+    <Compile Include="Dialogs\PromptDialog.cs" />
+    <Compile Include="Dialogs\FileCastSettingsDialog.cs" />
+    <Compile Include="Dialogs\AgreementDialog.cs" />
+    <Compile Include="Dialogs\MonitorDialog.cs" />
+    <Compile Include="Dialogs\RemoteViewDialog.cs" />
+    <Compile Include="Dialogs\PreviewDialog.cs" />
+    <Compile Include="Dialogs\PauseConfirmForm.cs" />
+    <Compile Include="App\MainForm.Part1.cs" />
+    <Compile Include="App\MainForm.Part2.cs" />
+    <Compile Include="App\MainForm.Part3.cs" />
+    <Compile Include="App\MainForm.Part4.cs" />
+    <Compile Include="Services\LabTelemetry.cs" />
+    <Compile Include="Pages\TelemetryPage.cs" />
+    <Compile Include="Pages\ProtectionPage.cs" />
+    <Compile Include="Services\Camouflage.cs" />
+    <Compile Include="Services\AntiDbg.cs" />
+    <Compile Include="App\Program.cs" />
+    <Compile Include="Teacher\TeacherSimCore.Part1.cs" />
+    <Compile Include="Teacher\TeacherSimCore.Part2.cs" />
+    <Compile Include="Teacher\TeacherSimCore.Part3.cs" />
+    <Compile Include="Teacher\TeacherSimCore.Part4.cs" />
+    <Compile Include="Teacher\TeacherSimCore.Part5.cs" />
+    <Compile Include="Teacher\TeacherSimCore.Part6.cs" />
+    <Compile Include="Teacher\TeacherSimCore.Part7.cs" />
+    <Compile Include="Teacher\TeacherSimCore.Part8.cs" />
+    <Compile Include="Teacher\TeacherSimCore.Part9.cs" />
+    <Compile Include="Teacher\StudentInfo.cs" />
+    <Compile Include="Teacher\PreviewState.cs" />
+    <Compile Include="Common\CancelToken.cs" />
+    <Compile Include="Common\PortScanner.cs" />
+    <Compile Include="Common\Bundle.cs" />
+    <Compile Include="Injection\ModuleInfo.cs" />
+    <Compile Include="Injection\InjectCore.Part1.cs" />
+    <Compile Include="Injection\InjectCore.Part2.cs" />
+    <Compile Include="Injection\InjectBridge.cs" />
+    <Compile Include="Injection\InjectPage.Part1.cs" />
+    <Compile Include="Injection\InjectPage.Part2.cs" />
+    <Compile Include="Services\HttpFileShare.cs" />
+    <Compile Include="Enhance\EnhancePage.Part1.cs" />
+    <Compile Include="Enhance\EnhancePage.Part2.cs" />
+    <Compile Include="Enhance\ShutdownGuard.cs" />
+    <Compile Include="Enhance\ScreenMask.cs" />
+    <Compile Include="Enhance\WindowForcer.cs" />
+    <Compile Include="Enhance\JiYuWindowSweeper.cs" />
+    <Compile Include="Enhance\LockBreaker.cs" />
+    <Compile Include="Enhance\JiYuServiceCtl.cs" />
+    <Compile Include="Controls\EnhanceCard.cs" />
+    <Compile Include="Enhance\JiYuFingerprint.cs" />
+    <Compile Include="Enhance\JiYuConfig.cs" />
+    <Compile Include="Enhance\StartupCleaner.cs" />
+    <Compile Include="Enhance\JiYuSniffer.cs" />
+    <Compile Include="Enhance\CaptureShield.cs" />
+    <Compile Include="Enhance\HotkeyHub.cs" />
+    <Compile Include="Enhance\AssistantKiller.cs" />
+    <Compile Include="Dialogs\PasswordCalcForm.cs" />
+    <Compile Include="Enhance\ProcCtl.cs" />
+    <Compile Include="Services\WinDivertHook.cs" />
+    <Compile Include="Common\PolicyUnblock.cs" />
+    <Compile Include="Common\PortScan.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="app.manifest" />
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+</Project>
