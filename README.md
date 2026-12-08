@@ -85,4 +85,4 @@ powershell -ExecutionPolicy Bypass -File build.ps1
 
 [PolyForm Noncommercial License 1.0.0](LICENSE)。
 
-源码可以查看、修改，并用于个人学习、研究、教学等非商业场景；不得用于商业用途，也不得转售。商业授权请另行联系作者mailto:3838451843@qq.com。
+源码可以查看、修改，并用于个人学习、研究、教学等非商业场景；不得用于商业用途，也不得转售。商业授权请另行联系作者3838451843@qq.com。
