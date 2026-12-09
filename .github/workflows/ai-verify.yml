@@ -1,0 +1,199 @@
+name: AI Verify
+
+on:
+  workflow_dispatch:
+    inputs:
+      student_exe:
+        description: "StudentMain.exe 完整路径，留空则自动搜索"
+        required: false
+        default: ""
+      protocol:
+        description: "教师端协议版本"
+        type: choice
+        options:
+          - auto
+          - v2015
+          - v6
+          - v2021
+          - v2022
+          - v2023
+          - v2024
+          - v2025
+        default: auto
+      probe_seconds:
+        description: "观察时长（秒）"
+        required: false
+        default: "60"
+      skip_launch:
+        description: "跳过启动学生端实测"
+        type: boolean
+        default: false
+      fail_on_issues:
+        description: "AI 判定 FAIL 时让任务失败"
+        type: boolean
+        default: false
+      client_source:
+        description: "客户端来源：mirror=从镜像下载，local=用本机目录，both=两者"
+        type: choice
+        options:
+          - mirror
+          - local
+          - both
+        default: mirror
+      download_versions:
+        description: "要下载的版本，逗号分隔或 all"
+        required: false
+        default: "2021"
+      run_version:
+        description: "启动哪个已下载版本，留空自动选择"
+        required: false
+        default: ""
+      install_student:
+        description: "静默安装学生端后再实测"
+        type: boolean
+        default: false
+      install_dir:
+        description: "安装目录"
+        required: false
+        default: "C:\\JYClient"
+      uninstall_after:
+        description: "实测结束后卸载"
+        type: boolean
+        default: true
+      ai_fix:
+        description: "验证失败时让 AI 尝试修改源码并重新编译"
+        type: boolean
+        default: false
+      fix_rounds:
+        description: "AI 修复轮数"
+        required: false
+        default: "1"
+      fix_push:
+        description: "把修复结果推送到 ai-fix/run-N 分支"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ai-verify
+  cancel-in-progress: false
+
+env:
+  JY_CLIENT_ROOT: ${{ vars.JY_CLIENT_ROOT || 'H:\BaiduNetdiskDownload\极域电子教室' }}
+  JY_CLIENT_2015: ${{ vars.JY_CLIENT_2015 || 'I:\下载\极域2015' }}
+  AI_BASE_URL: ${{ vars.AI_BASE_URL || 'https://api.deepseek.com/v1' }}
+  AI_MODEL: ${{ vars.AI_MODEL || 'deepseek-chat' }}
+
+jobs:
+  verify:
+    runs-on: ${{ fromJSON(vars.RUNNER_LABELS || '["self-hosted","Windows","X64"]') }}
+    timeout-minutes: 40
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          clean: true
+
+      - name: 环境信息
+        shell: powershell
+        run: |
+          Write-Host "OS: $([Environment]::OSVersion.VersionString)"
+          Write-Host "PowerShell: $($PSVersionTable.PSVersion)"
+          Write-Host "ClientRoot: $env:JY_CLIENT_ROOT"
+          Write-Host "Client2015: $env:JY_CLIENT_2015"
+          $csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework\v4.0.30319\csc.exe'
+          Write-Host "csc: $(Test-Path $csc)"
+
+      - name: 编译
+        shell: powershell
+        run: |
+          New-Item -ItemType Directory -Force -Path artifacts | Out-Null
+          $code = 0
+          try {
+            & .\build.ps1 *>&1 | Tee-Object -FilePath artifacts\build.log
+            $code = $LASTEXITCODE
+            if ($null -eq $code) { $code = 0 }
+          } catch {
+            $_ | Out-String | Tee-Object -FilePath artifacts\build.log -Append
+            $code = 1
+          }
+          "BUILD_EXIT=$code" | Out-File artifacts\build.status -Encoding utf8
+          exit 0
+
+      - name: 准备客户端
+        if: ${{ inputs.client_source == 'mirror' || inputs.client_source == 'both' }}
+        shell: powershell
+        run: |
+          powershell -NoProfile -ExecutionPolicy Bypass -File tools\fetch-clients.ps1 `
+            -BaseUrl "${{ vars.JY_MIRROR_BASE || 'https://down.mxw2024.top' }}" `
+            -RemoteDir "${{ vars.JY_MIRROR_DIR || '/杂货分享/极域电子教室' }}" `
+            -Versions "${{ inputs.download_versions }}" `
+            -OutDir "$env:RUNNER_TEMP\jy-clients"
+
+      - name: 扫描客户端
+        shell: powershell
+        run: |
+          powershell -NoProfile -ExecutionPolicy Bypass -File tools\collect-clients.ps1 -OutFile artifacts\clients.json
+
+      - name: 安装学生端
+        if: ${{ inputs.install_student }}
+        shell: powershell
+        run: |
+          powershell -NoProfile -ExecutionPolicy Bypass -File tools\install-clients.ps1 `
+            -Version "${{ inputs.run_version }}" `
+            -Dir "${{ inputs.install_dir }}" `
+            -OutFile artifacts\install.json
+
+      - name: 运行实测
+        shell: powershell
+        run: |
+          powershell -NoProfile -ExecutionPolicy Bypass -File tools\runtime-check.ps1 `
+            -StudentExe "${{ inputs.student_exe }}" `
+            -Protocol "${{ inputs.protocol }}" `
+            -Version "${{ inputs.run_version }}" `
+            -Seconds ${{ inputs.probe_seconds }} `
+            -Skip:${{ inputs.skip_launch }} `
+            -OutFile artifacts\runtime.json
+
+      - name: 采集源码
+        shell: powershell
+        run: |
+          powershell -NoProfile -ExecutionPolicy Bypass -File tools\collect-code.ps1 -OutFile artifacts\code-bundle.md
+
+      - name: AI 分析
+        id: ai
+        shell: powershell
+        env:
+          AI_API_KEY: ${{ secrets.AI_API_KEY }}
+        run: |
+          powershell -NoProfile -ExecutionPolicy Bypass -File tools\ai-verify.ps1 -FailOnIssues:${{ inputs.fail_on_issues }}
+
+      - name: AI 修复
+        if: ${{ inputs.ai_fix }}
+        shell: powershell
+        env:
+          AI_API_KEY: ${{ secrets.AI_API_KEY }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          powershell -NoProfile -ExecutionPolicy Bypass -File tools\ai-fix.ps1 `
+            -Rounds ${{ inputs.fix_rounds }} `
+            -Push:${{ inputs.fix_push }} `
+            -OutDir artifacts
+
+      - name: 卸载学生端
+        if: ${{ always() && inputs.install_student && inputs.uninstall_after }}
+        shell: powershell
+        run: |
+          powershell -NoProfile -ExecutionPolicy Bypass -File tools\uninstall-clients.ps1 `
+            -InstallDir "${{ inputs.install_dir }}" `
+            -OutFile artifacts\uninstall.json
+
+      - name: 上传结果
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ai-verify-${{ github.run_number }}
+          path: artifacts/
+          if-no-files-found: warn

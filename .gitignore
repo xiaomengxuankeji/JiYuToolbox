@@ -1,0 +1,15 @@
+.vs/
+bin/
+obj/
+artifacts/
+*.user
+*.suo
+*.cache
+*.pdb
+*.obj
+*.exe
+*.dll
+*.log
+
+deps/*
+!deps/README.txt

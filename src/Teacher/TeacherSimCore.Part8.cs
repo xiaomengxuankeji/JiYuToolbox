@@ -118,6 +118,12 @@ namespace JiYuToolbox
             else Log("[下课] 已发送 " + total + " 个报文" + (raw != null ? "（源 IP 伪造为 " + tip + "）" : "") + "，开始抢占接入");
 
             fnxtUntil = DateTime.Now.AddSeconds(30);
+            if (rch != ChannelId)
+            {
+                Log("[接管] 切到真实教师频道 " + rch + "（本机 " + ChannelId + "）");
+                SetChannel(rch);
+                if (!runningFlag) return total;
+            }
             if (!silentMode) StartHijack(30);
             else Log("[静默] 跳过抢占宣告（否则会把真实教师顶下线）；结束课堂序列已按真实教师身份发出");
             return total;
