@@ -43,7 +43,7 @@ on:
       download_versions:
         description: "要下载的版本，逗号分隔或 all"
         required: false
-        default: "2021"
+        default: "2016"
       run_version:
         description: "启动哪个已下载版本，留空自动选择"
         required: false
@@ -125,12 +125,17 @@ jobs:
       - name: 准备客户端
         if: ${{ inputs.client_source == 'mirror' || inputs.client_source == 'both' }}
         shell: powershell
+        env:
+          JY_MIRROR_BASE: ${{ vars.JY_MIRROR_BASE }}
+          JY_MIRROR_DIR: ${{ vars.JY_MIRROR_DIR }}
+          JY_DL_VERSIONS: ${{ inputs.download_versions }}
         run: |
-          powershell -NoProfile -ExecutionPolicy Bypass -File tools\fetch-clients.ps1 `
-            -BaseUrl "${{ vars.JY_MIRROR_BASE || 'https://down.mxw2024.top' }}" `
-            -RemoteDir "${{ vars.JY_MIRROR_DIR || '/杂货分享/极域电子教室' }}" `
-            -Versions "${{ inputs.download_versions }}" `
-            -OutDir "$env:RUNNER_TEMP\jy-clients"
+          $base = $env:JY_MIRROR_BASE
+          if ([string]::IsNullOrWhiteSpace($base)) { $base = 'https://down.mxw2024.top' }
+          $cmd = @('-NoProfile','-ExecutionPolicy','Bypass','-File','tools\fetch-clients.ps1','-BaseUrl',$base,'-Versions',$env:JY_DL_VERSIONS)
+          if (-not [string]::IsNullOrWhiteSpace($env:JY_MIRROR_DIR)) { $cmd += @('-RemoteDir',$env:JY_MIRROR_DIR) }
+          & powershell @cmd
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: 扫描客户端
         shell: powershell
