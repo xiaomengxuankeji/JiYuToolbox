@@ -81,10 +81,8 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  JY_CLIENT_ROOT: ${{ vars.JY_CLIENT_ROOT || 'H:\BaiduNetdiskDownload\极域电子教室' }}
-  JY_CLIENT_2015: ${{ vars.JY_CLIENT_2015 || 'I:\下载\极域2015' }}
-  AI_BASE_URL: ${{ vars.AI_BASE_URL || 'https://api.deepseek.com/v1' }}
-  AI_MODEL: ${{ vars.AI_MODEL || 'deepseek-chat' }}
+  JY_CLIENT_ROOT: ${{ vars.JY_CLIENT_ROOT }}
+  JY_CLIENT_2015: ${{ vars.JY_CLIENT_2015 }}
 
 jobs:
   verify:
@@ -163,7 +161,8 @@ jobs:
           JY_PROBE_SECONDS: ${{ inputs.probe_seconds }}
           JY_SKIP_LAUNCH: ${{ inputs.skip_launch }}
         run: |
-          $cmd = @('-NoProfile','-ExecutionPolicy','Bypass','-File','tools\runtime-check.ps1','-Protocol',$env:JY_PROTOCOL,'-Seconds',$env:JY_PROBE_SECONDS,'-Skip:'+$env:JY_SKIP_LAUNCH,'-OutFile','artifacts\runtime.json')
+          $cmd = @('-NoProfile','-ExecutionPolicy','Bypass','-File','tools\runtime-check.ps1','-Protocol',$env:JY_PROTOCOL,'-Seconds',$env:JY_PROBE_SECONDS,'-OutFile','artifacts\runtime.json')
+          if ($env:JY_SKIP_LAUNCH -eq 'true') { $cmd += '-Skip' }
           if (-not [string]::IsNullOrWhiteSpace($env:JY_STUDENT_EXE)) { $cmd += @('-StudentExe',$env:JY_STUDENT_EXE) }
           if (-not [string]::IsNullOrWhiteSpace($env:JY_RUN_VERSION)) { $cmd += @('-Version',$env:JY_RUN_VERSION) }
           & powershell @cmd
@@ -179,8 +178,14 @@ jobs:
         shell: powershell
         env:
           AI_API_KEY: ${{ secrets.AI_API_KEY }}
+          AI_BASE_URL: ${{ vars.AI_BASE_URL || secrets.AI_BASE_URL || 'https://api.deepseek.com/v1' }}
+          AI_MODEL: ${{ vars.AI_MODEL || secrets.AI_MODEL || 'deepseek-chat' }}
+          JY_FAIL_ON_ISSUES: ${{ inputs.fail_on_issues }}
         run: |
-          powershell -NoProfile -ExecutionPolicy Bypass -File tools\ai-verify.ps1 -FailOnIssues:${{ inputs.fail_on_issues }}
+          $cmd = @('-NoProfile','-ExecutionPolicy','Bypass','-File','tools\ai-verify.ps1')
+          if ($env:JY_FAIL_ON_ISSUES -eq 'true') { $cmd += '-FailOnIssues' }
+          & powershell @cmd
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: AI 修复
         if: ${{ inputs.ai_fix }}
@@ -188,19 +193,26 @@ jobs:
         env:
           AI_API_KEY: ${{ secrets.AI_API_KEY }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          AI_BASE_URL: ${{ vars.AI_BASE_URL || secrets.AI_BASE_URL || 'https://api.deepseek.com/v1' }}
+          AI_MODEL: ${{ vars.AI_MODEL || secrets.AI_MODEL || 'deepseek-chat' }}
+          JY_FIX_ROUNDS: ${{ inputs.fix_rounds }}
+          JY_FIX_PUSH: ${{ inputs.fix_push }}
         run: |
-          powershell -NoProfile -ExecutionPolicy Bypass -File tools\ai-fix.ps1 `
-            -Rounds ${{ inputs.fix_rounds }} `
-            -Push:${{ inputs.fix_push }} `
-            -OutDir artifacts
+          $cmd = @('-NoProfile','-ExecutionPolicy','Bypass','-File','tools\ai-fix.ps1','-Rounds',$env:JY_FIX_ROUNDS,'-OutDir','artifacts')
+          if ($env:JY_FIX_PUSH -eq 'true') { $cmd += '-Push' }
+          & powershell @cmd
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: 卸载学生端
         if: ${{ always() && inputs.install_student && inputs.uninstall_after }}
         shell: powershell
+        env:
+          JY_INSTALL_DIR: ${{ inputs.install_dir }}
         run: |
-          powershell -NoProfile -ExecutionPolicy Bypass -File tools\uninstall-clients.ps1 `
-            -InstallDir "${{ inputs.install_dir }}" `
-            -OutFile artifacts\uninstall.json
+          $cmd = @('-NoProfile','-ExecutionPolicy','Bypass','-File','tools\uninstall-clients.ps1','-OutFile','artifacts\uninstall.json')
+          if (-not [string]::IsNullOrWhiteSpace($env:JY_INSTALL_DIR)) { $cmd += @('-InstallDir',$env:JY_INSTALL_DIR) }
+          & powershell @cmd
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: 上传结果
         if: always()
