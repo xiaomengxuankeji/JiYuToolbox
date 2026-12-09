@@ -145,22 +145,29 @@ jobs:
       - name: 安装学生端
         if: ${{ inputs.install_student }}
         shell: powershell
+        env:
+          JY_RUN_VERSION: ${{ inputs.run_version }}
+          JY_INSTALL_DIR: ${{ inputs.install_dir }}
         run: |
-          powershell -NoProfile -ExecutionPolicy Bypass -File tools\install-clients.ps1 `
-            -Version "${{ inputs.run_version }}" `
-            -Dir "${{ inputs.install_dir }}" `
-            -OutFile artifacts\install.json
+          $cmd = @('-NoProfile','-ExecutionPolicy','Bypass','-File','tools\install-clients.ps1','-Dir',$env:JY_INSTALL_DIR,'-OutFile','artifacts\install.json')
+          if (-not [string]::IsNullOrWhiteSpace($env:JY_RUN_VERSION)) { $cmd += @('-Version',$env:JY_RUN_VERSION) }
+          & powershell @cmd
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: 运行实测
         shell: powershell
+        env:
+          JY_STUDENT_EXE: ${{ inputs.student_exe }}
+          JY_PROTOCOL: ${{ inputs.protocol }}
+          JY_RUN_VERSION: ${{ inputs.run_version }}
+          JY_PROBE_SECONDS: ${{ inputs.probe_seconds }}
+          JY_SKIP_LAUNCH: ${{ inputs.skip_launch }}
         run: |
-          powershell -NoProfile -ExecutionPolicy Bypass -File tools\runtime-check.ps1 `
-            -StudentExe "${{ inputs.student_exe }}" `
-            -Protocol "${{ inputs.protocol }}" `
-            -Version "${{ inputs.run_version }}" `
-            -Seconds ${{ inputs.probe_seconds }} `
-            -Skip:${{ inputs.skip_launch }} `
-            -OutFile artifacts\runtime.json
+          $cmd = @('-NoProfile','-ExecutionPolicy','Bypass','-File','tools\runtime-check.ps1','-Protocol',$env:JY_PROTOCOL,'-Seconds',$env:JY_PROBE_SECONDS,'-Skip:'+$env:JY_SKIP_LAUNCH,'-OutFile','artifacts\runtime.json')
+          if (-not [string]::IsNullOrWhiteSpace($env:JY_STUDENT_EXE)) { $cmd += @('-StudentExe',$env:JY_STUDENT_EXE) }
+          if (-not [string]::IsNullOrWhiteSpace($env:JY_RUN_VERSION)) { $cmd += @('-Version',$env:JY_RUN_VERSION) }
+          & powershell @cmd
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: 采集源码
         shell: powershell
